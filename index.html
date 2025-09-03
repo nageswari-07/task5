@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Health Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #4CAF50;
+      --primary-dark: #388E3C;
+      --secondary-color: #00BCD4;
+      --background-light: #f4f7f6;
+      --background-dark: #e0e4e3;
+      --text-color: #333;
+      --card-background: #ffffff;
+      --border-color: #ddd;
+      --shadow-color: rgba(0,0,0,0.1);
+      --sidebar-width: 250px;
+    }
+    body.dark {
+      --primary-color: #66BB6A;
+      --primary-dark: #4CAF50; 
+      --secondary-color: #4DD0E1;
+      --background-light: #282c34; 
+      --background-dark: #3a3f4a; 
+      --text-color: #e0e0e0; 
+      --card-background: #363a45; 
+      --border-color: #444; 
+      --shadow-color: rgba(0,0,0,0.4); 
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--background-light);
+      color: var(--text-color);
+      line-height: 1.6;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .app-header {
+      background: var(--primary-dark);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      box-sizing: border-box; 
+    }
+    .app-header .logo {
+      font-size: 1.5em;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    .app-header .logo i {
+      margin-right: 10px;
+      color: var(--secondary-color);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px; 
+    }
+    .profile-inline {
+      display: flex;
+      align-items: center;
+      color: white;
+      text-decoration: none;
+      font-size: 1em;
+      gap: 8px; 
+      cursor: pointer; 
+      padding: 5px 10px;
+      border-radius: 5px;
+      transition: background-color 0.2s ease;
+    }
+    .profile-inline:hover {
+      background-color: rgba(255,255,255,0.1);
+    }
+    .profile-inline .avatar-small {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background-color: var(--background-dark);
+      border: 2px solid var(--secondary-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0; 
+    }
+    .profile-inline .avatar-small img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-inline .avatar-small i {
+      font-size: 1.2em;
+      color: var(--secondary-color);
+    }
+    .profile-inline .username-display {
+      font-weight: 500;
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis; 
+    }
+    .theme-toggle {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      font-size: 1.2em;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 5px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .theme-toggle:hover {
+      background-color: rgba(255,255,255,0.1);
+      border-color: white;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100%;
+      background: var(--card-background);
+      border-right: 1px solid var(--border-color);
+      padding-top: 80px;
+      box-shadow: 2px 0 8px var(--shadow-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 15px 25px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-size: 1.1em;
+      transition: all 0.2s ease-in-out;
+      border-left: 5px solid transparent;
+    }
+    .sidebar a i {
+      margin-right: 15px;
+      font-size: 1.2em;
+      color: var(--primary-color);
+    }
+    .sidebar a:hover {
+      background: var(--background-dark);
+      border-left-color: var(--secondary-color);
+      transform: translateX(5px);
+    }
+    .sidebar a.active {
+      background: var(--primary-color);
+      color: white;
+      font-weight: bold;
+      border-left-color: var(--secondary-color);
+      box-shadow: inset 3px 0 10px rgba(0,0,0,0.2);
+    }
+    .sidebar a.active i {
+      color: white;
+    }
+    .main-content {
+      margin-left: var(--sidebar-width);
+      padding: 100px 30px 40px;
+      transition: margin-left 0.3s ease;
+    }
+    .section {
+      background: var(--card-background);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      margin-bottom: 30px;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .section h2 {
+      color: var(--primary-color);
+      font-size: 2em;
+      margin-top: 0;
+      margin-bottom: 25px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+    input[type="number"],
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: calc(100% - 22px);
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1em;
+      background-color: var(--background-dark);
+      color: var(--text-color);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.3); 
+    }
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      margin-right: 10px;
+    }
+    button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    progress {
+      width: 100%;
+      height: 15px;
+      margin-top: 10px;
+      margin-bottom: 5px; 
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    progress::-webkit-progress-bar {
+      background-color: var(--background-dark);
+      border-radius: 8px;
+    }
+    progress::-webkit-progress-value {
+      background-color: var(--primary-color);
+      border-radius: 8px;
+    }
+    progress::-moz-progress-bar {
+      background-color: var(--primary-color);
+      border-radius: 8px;
+    }
+    #bmi-result {
+      font-weight: bold;
+      margin-top: 15px;
+      color: var(--primary-color);
+      font-size: 1.1em;
+    }
+    #stopwatch {
+      font-size: 3em;
+      font-family: 'Courier New', monospace;
+      text-align: center;
+      margin: 20px 0;
+      background-color: var(--background-dark);
+      padding: 15px;
+      border-radius: 8px;
+      color: var(--secondary-color);
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    ul li {
+      background-color: var(--background-dark);
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95em;
+      border: 1px solid var(--border-color);
+    }
+    #avatar-preview-section {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background-color: var(--background-dark);
+        border: 2px solid var(--primary-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 4em;
+        color: var(--primary-color);
+        overflow: hidden;
+        margin: 20px auto;
+        box-shadow: 0 0 10px rgba(102, 187, 106, 0.5);
+    }
+    #avatar-preview-section img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    #health-tip {
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+      background-color: var(--background-dark);
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 1.1em;
+      border-left: 5px solid var(--secondary-color);
+    }
+    .intro-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .intro-content img {
+      max-width: 80%;
+      height: auto;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 20px var(--shadow-color);
+      border: 2px solid var(--primary-color);
+    }
+    .intro-goals {
+      margin-top: 20px;
+      padding: 20px;
+      background-color: var(--background-dark);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 400px;
+      display: flex; 
+      flex-direction: column;
+      gap: 15px; /
+    }
+    .intro-goals label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .intro-goals label input {
+      width: 80px;
+      text-align: center;
+      margin-bottom: 0; 
+    }
+    .intro-goals button {
+      margin-top: 10px;
+      width: fit-content; 
+      align-self: center; 
+    }
+    .progress-message {
+        font-size: 0.9em;
+        color: var(--secondary-color);
+        margin-top: 5px;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding-top: 0;
+        border-right: none;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar a {
+        justify-content: center;
+        padding: 10px 15px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        flex-shrink: 0;
+      }
+      .sidebar a:hover, .sidebar a.active {
+        border-left-color: transparent;
+        border-bottom-color: var(--secondary-color);
+        transform: none;
+      }
+      .sidebar a i {
+        margin-right: 5px;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+        padding-top: 80px;
+      }
+      .app-header {
+        padding: 10px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .app-header .logo {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between; 
+      }
+      .profile-inline .username-display {
+        max-width: 80px; /
+      }
+    }
+    @media (max-width: 480px) {
+      .app-header .logo {
+        font-size: 1em;
+      }
+      .app-header .logo i {
+        margin-right: 5px;
+      }
+      .theme-toggle {
+        font-size: 1em;
+      }
+      .profile-inline .username-display {
+        display: none; 
+      }
+      .section {
+        padding: 20px;
+      }
+      button {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 10px;
+      }
+      input[type="number"],
+      input[type="text"],
+      select,
+      textarea {
+        width: calc(100% - 20px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo"><i class="fas fa-heartbeat"></i> Health Dashboard</div>
+    <div class="header-right">
+        <div id="profile-inline-container" class="profile-inline">
+            <div id="avatar-inline-preview" class="avatar-small">
+                <i class="fas fa-user"></i>
+            </div>
+            <span id="username-inline-display" class="username-display">Guest</span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <a href="#intro" class="active">🏁 Intro & Goals</a>
+    <a href="#trackers">🚶 Steps & Water</a>
+    <a href="#bmi">⚖️ BMI Calculator</a>
+    <a href="#timer">⏱ Stopwatch</a>
+    <a href="#sleep">🌙 Sleep Tracker</a>
+    <a href="#tips">💡 Health Tip</a>
+    <a href="#reminders">📆 Reminders</a>
+  </aside>
+
+  <main class="main-content">
+    <section id="intro" class="section active">
+      <h2>Welcome to Your Health Dashboard</h2>
+      <div class="intro-content">
+        <img src="http://clipart-library.com/newhp/hwcover.jpg" alt="Health and Wellness" width="350px" height="300px">
+        <p>Your personalized hub for tracking vital health metrics and staying on top of your wellness journey. Set your daily goals, log your activities, and stay motivated!</p>
+        <div class="intro-goals">
+            <h3>Set Your Daily Goals</h3>
+            <label>Steps Goal: <input type="number" id="goal-steps" value="10000"> steps</label>
+            <label>Water Goal: <input type="number" id="goal-water" value="2.5"> L</label>
+            <label>Weight Goal: <input type="number" id="goal-weight" value="60"> kg</label>
+            <button onclick="saveGoals()">Save Goals</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile-modal" class="section" style="display: none;">
+        <h2>Edit Your Profile</h2>
+        <label for="username">Your Name:</label>
+        <input type="text" id="username" placeholder="Your Name">
+        <label for="avatar-upload">Upload Avatar:</label>
+        <input type="file" id="avatar-upload" accept="image/*">
+        <div id="avatar-preview-section">
+            <i class="fas fa-user"></i>
+        </div>
+        <button onclick="saveProfileChanges()">Save Changes</button>
+        <button onclick="hideProfileModal()" style="background-color: #555;">Close</button>
+    </section>
+    <section id="trackers" class="section">
+      <h2>Steps & Water Tracker</h2>
+      <p>Steps Walked: <span id="steps-count">0</span></p>
+      <progress id="steps-bar" value="0" max="100"></progress>
+      <p id="steps-progress-message" class="progress-message"></p><br>
+      <button onclick="addSteps()">+100 Steps</button>
+
+      <p>Water Drank: <span id="water-count">0</span> L</p>
+      <progress id="water-bar" value="0" max="100"></progress><br>
+      <button onclick="addWater()">+0.2 L</button>
+    </section>
+    <section id="bmi" class="section">
+      <h2>BMI Calculator</h2>
+      <label for="bmi-height">Height (cm):</label>
+      <input type="number" id="bmi-height" placeholder="e.g., 175">
+      <label for="bmi-weight">Weight (kg):</label>
+      <input type="number" id="bmi-weight" placeholder="e.g., 70">
+      <button onclick="calculateBMI()">Calculate BMI</button>
+      <p id="bmi-result"></p>
+    </section>
+    <section id="timer" class="section">
+      <h2>Stopwatch</h2>
+      <p id="stopwatch">00:00:00</p>
+      <button onclick="startStopwatch()">Start</button>
+      <button onclick="pauseStopwatch()">Pause</button>
+      <button onclick="resetStopwatch()">Reset</button>
+    </section>
+    <section id="sleep" class="section">
+      <h2>Sleep Tracker</h2>
+      <label for="sleep-hours">Hours Slept:</label>
+      <input type="number" id="sleep-hours" placeholder="e.g., 7.5">
+      <label for="sleep-quality">Quality:</label>
+      <select id="sleep-quality">
+        <option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option>
+      </select>
+      <button onclick="saveSleep()">Save</button>
+      <h3>History:</h3>
+      <ul id="sleep-history"></ul>
+    </section>
+    <section id="tips" class="section">
+      <h2>Health Tip of the Day</h2>
+      <p id="health-tip"></p>
+    </section>
+    <section id="reminders" class="section">
+      <h2>Daily Reminders / Tasks</h2>
+      <input type="text" id="reminder-input" placeholder="Add a new reminder...">
+      <button onclick="addReminder()">Add Reminder</button>
+      <ul id="reminder-list"></ul>
+    </section>
+  </main>
+  <script>
+    function getTodayDateString() {
+        const today = new Date();
+        
+        return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    }
+    let dailyData = JSON.parse(localStorage.getItem('dailyHealthData')) || {};
+
+    function saveDailyData() {
+        localStorage.setItem('dailyHealthData', JSON.stringify(dailyData));
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark');
+            document.getElementById('theme-toggle').innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+             document.body.classList.remove('dark');
+             document.getElementById('theme-toggle').innerHTML = '<i class="fas fa-moon"></i>';
+        }
+        const tips = [
+            "Drink at least 8 glasses of water daily for optimal hydration.",
+            "Take short breaks every hour to stretch and move around.",
+            "Practice mindful breathing for 5-10 minutes a day to reduce stress.",
+            "Aim for at least 30 minutes of moderate exercise most days of the week.",
+            "Ensure you get 7-9 hours of quality sleep per night for better recovery.",
+            "Incorporate a variety of fruits and vegetables into your diet.",
+            "Limit processed foods and sugary drinks for improved energy levels."
+        ];
+        document.getElementById('health-tip').textContent = tips[new Date().getDate() % tips.length];
+        document.getElementById('goal-steps').value = localStorage.getItem('goalSteps') || 10000;
+        document.getElementById('goal-water').value = localStorage.getItem('goalWater') || 2.5;
+        document.getElementById('goal-weight').value = localStorage.getItem('goalWeight') || 60;
+        updateGoalsDisplay(); 
+        const today = getTodayDateString();
+        if (!dailyData[today]) {
+            dailyData[today] = { steps: 0, water: 0, sleepHours: 0, sleepQuality: '' };
+            saveDailyData(); 
+        }
+        document.getElementById('steps-count').textContent = dailyData[today].steps;
+        document.getElementById('water-count').textContent = dailyData[today].water.toFixed(1);
+        updateStepsProgress();
+        updateWaterProgress();
+        renderSleepHistory();
+        renderReminders();
+        loadAndDisplayProfile();
+    });
+    const sections = document.querySelectorAll('.section');
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById('profile-modal').classList.remove('active');
+        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+        const targetId = link.getAttribute('href').substring(1);
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+    document.getElementById('profile-inline-container').addEventListener('click', () => {
+        showProfileModal();
+    });
+
+    function showProfileModal() {
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+        document.getElementById('profile-modal').classList.add('active');
+     
+        document.getElementById('username').value = localStorage.getItem('username') || '';
+    }
+    function hideProfileModal() {
+        document.getElementById('profile-modal').classList.remove('active');
+        document.getElementById('intro').classList.add('active');
+        document.querySelector('.sidebar a[href="#intro"]').classList.add('active');
+    }
+    function saveProfileChanges() {
+        const username = document.getElementById('username').value;
+        localStorage.setItem('username', username);
+        loadAndDisplayProfile(); 
+        alert('Profile changes saved!');
+        hideProfileModal(); 
+    }
+    function loadAndDisplayProfile() {
+        const savedAvatar = localStorage.getItem('userAvatar');
+        const usernameInput = document.getElementById('username'); 
+        const usernameInlineDisplay = document.getElementById('username-inline-display');
+        const avatarPreviewSection = document.getElementById('avatar-preview-section');
+        const avatarPreviewInline = document.getElementById('avatar-inline-preview');
+        if (savedAvatar) {
+            avatarPreviewSection.innerHTML = `<img src="${savedAvatar}" alt="Avatar">`;
+            avatarPreviewInline.innerHTML = `<img src="${savedAvatar}" alt="Avatar">`;
+        } else {
+             avatarPreviewSection.innerHTML = '<i class="fas fa-user"></i>';
+             avatarPreviewInline.innerHTML = '<i class="fas fa-user"></i>';
+        }
+        const savedUsername = localStorage.getItem('username');
+        if (savedUsername) {
+            usernameInput.value = savedUsername; 
+            usernameInlineDisplay.textContent = savedUsername;
+        } else {
+            usernameInput.value = '';
+            usernameInlineDisplay.textContent = 'Guest';
+        }
+    }
+    function saveGoals() {
+      const goalSteps = document.getElementById('goal-steps').value;
+      const goalWater = document.getElementById('goal-water').value;
+      const goalWeight = document.getElementById('goal-weight').value;
+      localStorage.setItem('goalSteps', goalSteps);
+      localStorage.setItem('goalWater', goalWater);
+      localStorage.setItem('goalWeight', goalWeight);
+      alert('Goals saved successfully!');
+      updateGoalsDisplay(); 
+    }
+    function updateGoalsDisplay() {
+        updateStepsProgress();
+        updateWaterProgress();
+    }
+    function updateStepsProgress() {
+      const currentSteps = dailyData[getTodayDateString()].steps;
+      const goalSteps = parseInt(localStorage.getItem('goalSteps'));
+      document.getElementById('steps-count').textContent = currentSteps;
+      document.getElementById('steps-bar').value = Math.min(100, (currentSteps / goalSteps) * 100);
+      const stepsNeeded = goalSteps - currentSteps;
+      const progressMessageElem = document.getElementById('steps-progress-message');
+      if (stepsNeeded <= 0) {
+          progressMessageElem.textContent = "Great job! You've reached your daily step goal!";
+          progressMessageElem.style.color = 'var(--primary-color)';
+      } else {
+          progressMessageElem.textContent = `You need ${stepsNeeded} more steps to reach your goal. Keep going!`;
+          progressMessageElem.style.color = 'var(--secondary-color)';
+      }
+    }
+    function addSteps() {
+      const today = getTodayDateString();
+      if (!dailyData[today]) { 
+          dailyData[today] = { steps: 0, water: 0, sleepHours: 0, sleepQuality: '' };
+      }
+      dailyData[today].steps = (dailyData[today].steps || 0) + 100; 
+      saveDailyData(); 
+      updateStepsProgress(); 
+    }
+    function updateWaterProgress() {
+      const currentWater = dailyData[getTodayDateString()].water;
+      const goalWater = parseFloat(localStorage.getItem('goalWater'));
+      document.getElementById('water-count').textContent = currentWater.toFixed(1);
+      document.getElementById('water-bar').value = Math.min(100, (currentWater / goalWater) * 100);
+    }
+
+    function addWater() {
+      const today = getTodayDateString();
+      if (!dailyData[today]) { 
+          dailyData[today] = { steps: 0, water: 0, sleepHours: 0, sleepQuality: '' };
+      }
+      dailyData[today].water = parseFloat(((dailyData[today].water || 0) + 0.2).toFixed(1)); 
+      saveDailyData(); 
+      updateWaterProgress();
+    }
+    function calculateBMI() {
+      const h = parseFloat(document.getElementById('bmi-height').value) / 100;
+      const w = parseFloat(document.getElementById('bmi-weight').value);
+      if (h && w) {
+        const bmi = (w / (h * h)).toFixed(2);
+        let msg = `Your BMI is ${bmi} - `;
+        if (bmi < 18.5) {
+          msg += 'Underweight';
+        } else if (bmi < 24.9) {
+          msg += 'Normal Weight';
+        } else if (bmi < 29.9) {
+          msg += 'Overweight';
+        } else {
+          msg += 'Obese';
+        }
+        document.getElementById('bmi-result').textContent = msg;
+      } else {
+        document.getElementById('bmi-result').textContent = 'Please enter both height and weight.';
+      }
+    }
+    let timer = 0, running = false, interval;
+    function formatTime(totalSeconds) {
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+    function startStopwatch() {
+      if (!running) {
+        interval = setInterval(() => {
+          timer++;
+          document.getElementById('stopwatch').textContent = formatTime(timer);
+        }, 1000);
+        running = true;
+      }
+    }
+    function pauseStopwatch() {
+      clearInterval(interval);
+      running = false;
+    }
+    function resetStopwatch() {
+      pauseStopwatch();
+      timer = 0;
+      document.getElementById('stopwatch').textContent = '00:00:00';
+    }
+    const sleepHistory = JSON.parse(localStorage.getItem('sleepHistory')) || [];
+    function renderSleepHistory() {
+      const ul = document.getElementById('sleep-history');
+      ul.innerHTML = '';
+      sleepHistory.forEach((entry, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${entry.date} - Slept: ${entry.hours}h (${entry.quality})</span>
+                        <button onclick="deleteSleepEntry(${index})" style="background-color: #f44336; padding: 5px 10px; margin-right: 0;">Delete</button>`;
+        ul.appendChild(li);
+      });
+    }
+    function saveSleep() {
+      const hours = document.getElementById('sleep-hours').value;
+      const quality = document.getElementById('sleep-quality').value;
+      if (hours) {
+        const date = new Date().toLocaleDateString();
+        sleepHistory.push({ date, hours, quality });
+        localStorage.setItem('sleepHistory', JSON.stringify(sleepHistory));
+        renderSleepHistory();
+        document.getElementById('sleep-hours').value = '';
+      } else {
+        alert('Please enter hours slept.');
+      }
+    }
+
+    function deleteSleepEntry(index) {
+      sleepHistory.splice(index, 1);
+      localStorage.setItem('sleepHistory', JSON.stringify(sleepHistory));
+      renderSleepHistory();
+    }
+    const reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+    function renderReminders() {
+      const ul = document.getElementById('reminder-list');
+      ul.innerHTML = '';
+      reminders.forEach((reminder, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${reminder}</span>
+                        <button onclick="deleteReminder(${index})" style="background-color: #f44336; padding: 5px 10px; margin-right: 0;">Delete</button>`;
+        ul.appendChild(li);
+      });
+    }
+    function addReminder() {
+      const text = document.getElementById('reminder-input').value.trim();
+      if (text) {
+        reminders.push(text);
+        localStorage.setItem('reminders', JSON.stringify(reminders));
+        renderReminders();
+        document.getElementById('reminder-input').value = '';
+      }
+    }
+    function deleteReminder(index) {
+      reminders.splice(index, 1);
+      localStorage.setItem('reminders', JSON.stringify(reminders));
+      renderReminders();
+    }
+    document.getElementById('avatar-upload').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const previewSection = document.getElementById('avatar-preview-section');
+          const previewInline = document.getElementById('avatar-inline-preview');
+          previewSection.innerHTML = `<img src="${e.target.result}" alt="Avatar">`;
+          previewInline.innerHTML = `<img src="${e.target.result}" alt="Avatar">`;
+          localStorage.setItem('userAvatar', e.target.result);
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('username').addEventListener('input', (e) => {
+      document.getElementById('username-inline-display').textContent = e.target.value || 'Guest';
+    });
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        if (document.body.classList.contains('dark')) {
+            localStorage.setItem('theme', 'dark');
+            document.getElementById('theme-toggle').innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+            localStorage.setItem('theme', 'light');
+            document.getElementById('theme-toggle').innerHTML = '<i class="fas fa-moon"></i>';
+        }
+    });
+  </script>
+</body>
+</html>
